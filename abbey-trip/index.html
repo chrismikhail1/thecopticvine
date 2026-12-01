@@ -21,6 +21,9 @@ const TRIP = {
   registerUrl: "",
   // Google items shown inside the page (swap IDs each year)
   roomsSheet: "1U3mJ5qgQWiGWByCd0PgFQkZAVFENhy0oRWNS3u0ePKg",
+  // Set to true when this year's room assignments / food list are ready to show
+  roomsReady: false,
+  foodReady: false,
   roomTabs: [["Women","Females"],["Men","Males"]],
   foodSheet: "10_j9vWlXOkzw3v08uXL5k1d1G_Hpg0wLckGebsz164g",
   feedbackForm: "1cKLQbAblXBP4RPjchvP8mothgh1UpWhRh29A2cm2lvU",
@@ -257,6 +260,9 @@ footer .brand{justify-content:center;margin-bottom:10px}
 .hubcta .btn{background:var(--vine);color:#fff}
 .hubcta span{font-size:13px;color:var(--muted)}
 .loading{color:var(--muted);font-size:14px;padding:20px 0}
+.soon{text-align:center;padding:34px 16px}
+.soon h4{font-family:"Cormorant Garamond",serif;font-size:32px;color:var(--vine);margin-bottom:6px}
+.soon p{color:var(--muted);font-size:15px}
 </style>
 </head>
 <body>
@@ -489,7 +495,7 @@ function drawRooms(){const q=document.getElementById("roomq").value.trim().toLow
  document.getElementById("rooms").innerHTML=ROOMS[roomTab].map(r=>{const hit=hitTab===roomTab&&r.room===hitRoom;
   return `<div class="room${hit?" hit":q.length>=2&&hitTab>=0?" dim":""}" ${hit?'id="myroom"':""}><h4>Room ${esc(r.room)}</h4><ul>${r.people.map(p=>`<li class="${hit&&p.name===hitName?"me":""}">${esc(p.name)}<small>${esc(p.city)}</small></li>`).join("")}</ul></div>`}).join("");
  const mine=document.getElementById("myroom");if(mine&&document.activeElement.id!=="roomq")mine.scrollIntoView({block:"nearest"});}
-document.getElementById("roomq").addEventListener("input",()=>{if(ROOMS&&ROOMS.length)drawRooms()});
+const _rq=document.getElementById("roomq");if(_rq)_rq.addEventListener("input",()=>{if(ROOMS&&ROOMS.length)drawRooms()});
 let FOOD=null;
 function loadFood(){if(FOOD)return;FOOD=1;document.getElementById("foodsign").href=`https://docs.google.com/spreadsheets/d/${TRIP.foodSheet}/edit`;
  sheetCSV(TRIP.foodSheet).then(rows=>{const h=rows.findIndex(r=>/item name/i.test(r[0]||""));const items=new Map();
@@ -502,10 +508,13 @@ function loadFood(){if(FOOD)return;FOOD=1;document.getElementById("foodsign").hr
    <div class="who">${names.length?"Bringing: "+names.map(esc).join(", "):"No one yet. Be the first!"}</div>
    <div class="open">${full?"All covered, thank you!":(x.slots-got)+" still needed"}</div>${x.link?`<a class="shop" href="${esc(x.link)}">See the item →</a>`:""}</div>`}).join("");
  }).catch(()=>{FOOD=null;document.getElementById("food").innerHTML='<div class="loading">Couldn\'t load the list right now. Use the button below to open it.</div>'});}
+function soon(id,what){document.getElementById(id).innerHTML=`<div class="soon"><h4>Coming soon</h4><p>${what} for the February 5–7, 2027 retreat will be posted here closer to the trip.</p></div>`;}
+if(!TRIP.roomsReady)soon("p-rooms","Room assignments");
+if(!TRIP.foodReady)soon("p-food","The monastery food sign-up");
 function openPane(p){document.querySelectorAll(".tabs2 button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===p));
  document.querySelectorAll(".hub .pane").forEach(x=>x.hidden=x.id!=="p-"+p);
  const f=document.querySelector(`#p-${p} [data-frame]`);if(f&&!f.innerHTML)f.innerHTML=FR[p]();
- if(p==="recs")loadRecs();if(p==="rooms")loadRooms();if(p==="food")loadFood();}
+ if(p==="recs")loadRecs();if(p==="rooms"&&TRIP.roomsReady)loadRooms();if(p==="food"&&TRIP.foodReady)loadFood();}
 let RECS=null;
 function recYear(y){document.querySelectorAll("#recyears button").forEach(b=>b.setAttribute("aria-selected",b.dataset.y===y));
  document.getElementById("recs").innerHTML=RECS[y].map(r=>`<div class="item"><b>${r.title}</b><iframe loading="lazy" style="height:${r.type==="slides"?"380px":"70px"}" src="https://drive.google.com/file/d/${r.id}/preview" allow="autoplay" title="${r.title}"></iframe></div>`).join("");}
