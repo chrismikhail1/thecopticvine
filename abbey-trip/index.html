@@ -21,6 +21,7 @@ const TRIP = {
   registerUrl: "",
   // Google items shown inside the page (swap IDs each year)
   roomsSheet: "1U3mJ5qgQWiGWByCd0PgFQkZAVFENhy0oRWNS3u0ePKg",
+  roomTabs: [["Women","Females"],["Men","Males"]],
   foodSheet: "10_j9vWlXOkzw3v08uXL5k1d1G_Hpg0wLckGebsz164g",
   feedbackForm: "1cKLQbAblXBP4RPjchvP8mothgh1UpWhRh29A2cm2lvU",
   contactName: "Chris Mikhail",
@@ -227,6 +228,35 @@ footer .brand{justify-content:center;margin-bottom:10px}
 @media print{nav,.hero,.stats,#about,#bring,#reflect,#gallery,#resources,#location,footer,.tabs,.printbtn,.note{display:none!important}#schedule{padding:0;border:0}.timeline li{break-inside:avoid}}
 @media(max-width:720px){nav .wrap{flex-wrap:wrap;height:auto;padding-top:10px;row-gap:4px}nav .links{display:flex!important;order:3;width:100%;overflow-x:auto;gap:20px;padding:6px 0 12px;white-space:nowrap;scrollbar-width:none}nav .links::-webkit-scrollbar{display:none}html{scroll-padding-top:110px}}
 .links a.on{color:var(--vine);font-weight:600}
+.findbox{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.findbox input{flex:1 1 240px;font:16px Inter,sans-serif;padding:12px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}
+.findbox input:focus{outline:2px solid var(--leaf);border-color:transparent}
+.findmsg{font-size:14px;color:var(--muted);min-height:20px;margin-bottom:12px}
+.findmsg b{color:var(--vine)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.room{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;transition:box-shadow .3s,border-color .3s,transform .3s}
+.room h4{font:600 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.room ul{list-style:none;display:grid;gap:6px}
+.room li{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.room li small{font-size:12px;color:var(--muted);white-space:nowrap}
+.room.hit{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft);transform:translateY(-2px)}
+.room li.me{font-weight:700;color:var(--vine)}
+.room.dim{opacity:.35}
+.food{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.fitem{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.fitem h4{font:600 17px Inter,sans-serif;color:var(--ink);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.fitem h4 small{font-size:13px;color:var(--muted);font-weight:500}
+.bar{height:8px;border-radius:99px;background:var(--cream);margin:10px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:99px}
+.fitem.full .bar i{background:var(--gold)}
+.fitem .who{font-size:14px;color:var(--ink-2);line-height:1.5}
+.fitem .open{font-size:13px;font-weight:600;color:var(--vine);margin-top:8px}
+.fitem.full .open{color:var(--gold)}
+.fitem a.shop{font-size:13px;color:var(--muted)}
+.hubcta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.hubcta .btn{background:var(--vine);color:#fff}
+.hubcta span{font-size:13px;color:var(--muted)}
+.loading{color:var(--muted);font-size:14px;padding:20px 0}
 </style>
 </head>
 <body>
@@ -333,8 +363,17 @@ footer .brand{justify-content:center;margin-bottom:10px}
       <button data-p="recs" aria-selected="false">Lecture recordings</button>
       <button data-p="feedback" aria-selected="false">Feedback</button>
     </div>
-    <div class="pane" id="p-rooms"><p class="hint">Find your name to see your room and roommates.</p><div data-frame="rooms"></div></div>
-    <div class="pane" id="p-food" hidden><p class="hint">Pick an item to bring for the monastery kitchen and type your name next to it. Changes save automatically.</p><div data-frame="food"></div></div>
+    <div class="pane" id="p-rooms">
+      <div class="findbox"><input id="roomq" type="search" placeholder="Type your name to find your room" autocomplete="off" aria-label="Find your room"></div>
+      <div class="findmsg" id="roommsg"></div>
+      <div class="ytabs" id="roomtabs"></div>
+      <div class="rooms" id="rooms"><div class="loading">Loading rooms…</div></div>
+    </div>
+    <div class="pane" id="p-food" hidden>
+      <p class="hint">Help stock the monastery kitchen. Here's what's needed and who's bringing it.</p>
+      <div class="food" id="food"><div class="loading">Loading the list…</div></div>
+      <div class="hubcta"><a class="btn" id="foodsign" href="#">Sign up to bring an item</a><span>Opens the list so you can add your name next to an open item.</span></div>
+    </div>
     <div class="pane" id="p-recs" hidden><p class="hint">Lectures, Tasbeha and Tamgeed from past retreats. Pick a year.</p><div class="ytabs" id="recyears"></div><div class="rec" id="recs"></div></div>
     <div class="pane" id="p-feedback" hidden><p class="hint">Tell us how the retreat went so we can make next year better.</p><div data-frame="feedback"></div></div>
   </div>
@@ -418,13 +457,55 @@ addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("lb")
 </script>
 <script>
 // hub
-const FR={rooms:()=>`<iframe loading="lazy" style="height:640px" src="https://docs.google.com/spreadsheets/d/${TRIP.roomsSheet}/preview" title="Room assignments"></iframe>`,
- food:()=>`<iframe loading="lazy" style="height:640px" src="https://docs.google.com/spreadsheets/d/${TRIP.foodSheet}/edit?rm=minimal" title="Food sign-up"></iframe>`,
- feedback:()=>`<iframe loading="lazy" style="height:900px" src="https://docs.google.com/forms/d/${TRIP.feedbackForm}/viewform?embedded=true" title="Feedback form"></iframe>`};
+const FR={feedback:()=>`<iframe loading="lazy" style="height:900px" src="https://docs.google.com/forms/d/${TRIP.feedbackForm}/viewform?embedded=true" title="Feedback form"></iframe>`};
+
+// ---- live sheets, shown natively
+function csvParse(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];
+ if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c==='"')q=true;else if(c===','){r.push(f);f=""}else if(c==='\n'){r.push(f);rows.push(r);r=[];f=""}else if(c!=='\r')f+=c}
+ if(f||r.length){r.push(f);rows.push(r)}return rows}
+const sheetCSV=(id,tab)=>fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv${tab?"&sheet="+encodeURIComponent(tab):""}&t=${Date.now()}`).then(r=>{if(!r.ok)throw 0;return r.text()}).then(csvParse);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cap=s=>s.replace(/\b([a-z])/g,(m,c)=>c.toUpperCase());
+let ROOMS=null,roomTab=0;
+function loadRooms(){if(ROOMS)return;ROOMS=[];
+ Promise.all(TRIP.roomTabs.map(([,tab])=>sheetCSV(TRIP.roomsSheet,tab).then(rows=>{
+  const h=rows.findIndex(r=>/name/i.test(r.join(" ")));let cur=null;const map=new Map();
+  rows.slice(h+1).forEach(r=>{const room=(r[0]||"").trim();if(room)cur=room;const name=(r[2]||"").trim();if(!cur||!name)return;
+   if(!map.has(cur))map.set(cur,[]);map.get(cur).push({name:cap(name),city:(r[3]||"").trim()})});
+  return [...map].map(([room,people])=>({room,people}));
+ }))).then(res=>{ROOMS=res;
+  document.getElementById("roomtabs").innerHTML=TRIP.roomTabs.map(([l],i)=>`<button data-i="${i}" aria-selected="${i===0}">${l}</button>`).join("");
+  document.querySelectorAll("#roomtabs button").forEach(b=>b.onclick=()=>{roomTab=+b.dataset.i;drawRooms()});
+  drawRooms();
+ }).catch(()=>{ROOMS=null;document.getElementById("rooms").innerHTML=`<div class="loading">Couldn't load room assignments right now. <a href="https://docs.google.com/spreadsheets/d/${TRIP.roomsSheet}/htmlview">Open them here</a>.</div>`});}
+function drawRooms(){const q=document.getElementById("roomq").value.trim().toLowerCase();
+ document.querySelectorAll("#roomtabs button").forEach(b=>b.setAttribute("aria-selected",+b.dataset.i===roomTab));
+ let hitTab=-1,hitRoom=null,hitName="";
+ if(q.length>=2)ROOMS.forEach((rs,ti)=>rs.forEach(r=>r.people.forEach(p=>{if(hitTab<0&&p.name.toLowerCase().includes(q)){hitTab=ti;hitRoom=r.room;hitName=p.name}})));
+ if(hitTab>=0&&hitTab!==roomTab){roomTab=hitTab;document.querySelectorAll("#roomtabs button").forEach(b=>b.setAttribute("aria-selected",+b.dataset.i===roomTab))}
+ const msg=document.getElementById("roommsg");
+ msg.innerHTML=q.length<2?"":hitTab>=0?`<b>${esc(hitName)}</b>, you're in <b>Room ${esc(hitRoom)}</b>.`:`No match for "${esc(q)}". Try just your first or last name.`;
+ document.getElementById("rooms").innerHTML=ROOMS[roomTab].map(r=>{const hit=hitTab===roomTab&&r.room===hitRoom;
+  return `<div class="room${hit?" hit":q.length>=2&&hitTab>=0?" dim":""}" ${hit?'id="myroom"':""}><h4>Room ${esc(r.room)}</h4><ul>${r.people.map(p=>`<li class="${hit&&p.name===hitName?"me":""}">${esc(p.name)}<small>${esc(p.city)}</small></li>`).join("")}</ul></div>`}).join("");
+ const mine=document.getElementById("myroom");if(mine&&document.activeElement.id!=="roomq")mine.scrollIntoView({block:"nearest"});}
+document.getElementById("roomq").addEventListener("input",()=>{if(ROOMS&&ROOMS.length)drawRooms()});
+let FOOD=null;
+function loadFood(){if(FOOD)return;FOOD=1;document.getElementById("foodsign").href=`https://docs.google.com/spreadsheets/d/${TRIP.foodSheet}/edit`;
+ sheetCSV(TRIP.foodSheet).then(rows=>{const h=rows.findIndex(r=>/item name/i.test(r[0]||""));const items=new Map();
+  rows.slice(h+1).forEach(r=>{const it=(r[0]||"").trim();if(!it)return;if(!items.has(it))items.set(it,{link:(r[1]||"").trim(),slots:0,who:[]});
+   const x=items.get(it);x.slots++;const n=(r[2]||"").trim();if(n)x.who.push(n)});
+  const el=document.getElementById("food");
+  if(!items.size){el.innerHTML='<div class="loading">The list for this year isn\'t up yet.</div>';return}
+  el.innerHTML=[...items].map(([it,x])=>{const got=x.who.length,full=got>=x.slots,names=[...new Set(x.who)];
+   return `<div class="fitem${full?" full":""}"><h4>${esc(it)}<small>${got} of ${x.slots}</small></h4><div class="bar"><i style="width:${Math.min(100,got/x.slots*100)}%"></i></div>
+   <div class="who">${names.length?"Bringing: "+names.map(esc).join(", "):"No one yet. Be the first!"}</div>
+   <div class="open">${full?"All covered, thank you!":(x.slots-got)+" still needed"}</div>${x.link?`<a class="shop" href="${esc(x.link)}">See the item →</a>`:""}</div>`}).join("");
+ }).catch(()=>{FOOD=null;document.getElementById("food").innerHTML='<div class="loading">Couldn\'t load the list right now. Use the button below to open it.</div>'});}
 function openPane(p){document.querySelectorAll(".tabs2 button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===p));
  document.querySelectorAll(".hub .pane").forEach(x=>x.hidden=x.id!=="p-"+p);
  const f=document.querySelector(`#p-${p} [data-frame]`);if(f&&!f.innerHTML)f.innerHTML=FR[p]();
- if(p==="recs")loadRecs();}
+ if(p==="recs")loadRecs();if(p==="rooms")loadRooms();if(p==="food")loadFood();}
 let RECS=null;
 function recYear(y){document.querySelectorAll("#recyears button").forEach(b=>b.setAttribute("aria-selected",b.dataset.y===y));
  document.getElementById("recs").innerHTML=RECS[y].map(r=>`<div class="item"><b>${r.title}</b><iframe loading="lazy" style="height:${r.type==="slides"?"380px":"70px"}" src="https://drive.google.com/file/d/${r.id}/preview" allow="autoplay" title="${r.title}"></iframe></div>`).join("");}
