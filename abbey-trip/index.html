@@ -18,9 +18,12 @@ const TRIP = {
   startDate: "2027-02-05",
   datesLabel: "February 5–7, 2027",
   // Paste the registration form link here. Leave "" to show "Registration opens soon".
-  registerUrl: "",
-  // Shown on the button until registerUrl is filled in
-  registerOpens: "Registration opens January 3 at 6 PM",
+  // Zeffy registration form (shown inside the page)
+  zeffy: "https://www.zeffy.com/embed/ticketing/2027-02-vine-abbey-trip-with-hg-bishop-gregory",
+  // Registration opens automatically at this moment (Central time). Add ?early to the page link to see the form before then.
+  registerOpensAt: "2027-01-03T18:00:00-06:00",
+  registerOpensLabel: "January 3 at 6 PM",
+  registerPrice: "$50 per retreatant",
   // Google items shown inside the page (swap IDs each year)
   roomsSheet: "1U3mJ5qgQWiGWByCd0PgFQkZAVFENhy0oRWNS3u0ePKg",
   // Set to true when this year's room assignments / food list are ready to show
@@ -296,6 +299,18 @@ footer .brand{justify-content:center;margin-bottom:10px}
 .fbdone h4{font-family:"Cormorant Garamond",serif;font-size:36px;color:var(--vine);margin-bottom:6px}
 .fbdone p{color:var(--ink-2)}
 @media(max-width:520px){.scale{grid-template-columns:repeat(5,1fr)}}
+.regsec{background:var(--paper);border-bottom:1px solid var(--line)}
+.regwait{background:var(--vine);color:#efe9da;border-radius:20px;padding:36px 28px;text-align:center;max-width:720px}
+.regwait .eyebrow{color:var(--gold-soft)}
+.regwait h3{font-size:clamp(30px,4vw,40px);color:#fff;margin:8px 0 18px}
+.regwait .countdown{justify-content:center;margin:0 0 18px}
+.regwait p{color:#d6dccd;font-size:15px}
+.regwait .tickets{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.regwait .tickets span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:7px 14px;border-radius:999px;font-size:13px}
+.zeffy{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;max-width:760px}
+.zeffy iframe{display:block;width:100%;height:1150px;border:0}
+.regnote{font-size:13px;color:var(--muted);margin-top:12px;max-width:760px}
+@media(max-width:520px){.zeffy iframe{height:1300px}.regwait{padding:28px 18px}}
 </style>
 </head>
 <body>
@@ -319,13 +334,22 @@ footer .brand{justify-content:center;margin-bottom:10px}
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Friday evening – Sunday afternoon</span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg>Ages 22+</span>
     </div>
-    <div class="btns" id="register">
+    <div class="btns">
       <a class="btn gold" id="regbtn" href="#">Register now</a>
       <a class="btn ghost" href="#schedule">See the schedule</a>
     </div>
     <div class="countdown" id="countdown" hidden></div>
   </div>
 </header>
+
+<section id="register" class="regsec"><div class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow">Registration</div>
+    <h2 id="regtitle">Save your spot</h2>
+    <p id="regsub"></p>
+  </div>
+  <div id="regbox"></div>
+</div></section>
 
 <section id="about"><div class="wrap">
   <div class="sec-head">
@@ -471,8 +495,24 @@ const _w=document.getElementById("weeks"); if(_w) _w.innerHTML=WEEKS.map(([t,s,r
 document.getElementById("yr").textContent=TRIP.year;
 document.getElementById("contact").innerHTML=`${TRIP.contactName} · ${TRIP.contactEmail}`;
 const reg=document.getElementById("regbtn"), navcta=document.getElementById("navcta");
-if(TRIP.registerUrl){reg.href=TRIP.registerUrl;navcta.href=TRIP.registerUrl;}
-else{reg.textContent=TRIP.registerOpens||"Registration opens soon";reg.className="btn disabled";reg.removeAttribute("href");navcta.textContent="Opens Jan 3";navcta.href="#register";}
+const OPENS=new Date(TRIP.registerOpensAt);let regShown=null,regTimer=null;
+function regRender(){const early=/[?&]early\b/.test(location.search);const open=early||Date.now()>=OPENS;if(open===regShown)return;regShown=open;
+ const box=document.getElementById("regbox");
+ if(open){clearInterval(regTimer);
+  reg.textContent="Register now";reg.className="btn gold";reg.href="#register";navcta.textContent="Register";navcta.href="#register";
+  document.getElementById("regtitle").textContent="Register for the 2027 Abbey Trip";
+  document.getElementById("regsub").textContent=TRIP.registerPrice+" · Ages 22+ · Spots are limited. If your ticket shows sold out, choose the waitlist option.";
+  box.innerHTML=`<div class="zeffy"><iframe title="Abbey Trip registration" src="${TRIP.zeffy}" allowpaymentrequest allowtransparency="true" loading="lazy"></iframe></div><p class="regnote">Registration and payment are handled securely by Zeffy, so 100% of your payment goes to The Vine.</p>`;
+ }else{
+  reg.textContent="Registration opens "+TRIP.registerOpensLabel;reg.className="btn gold";reg.href="#register";navcta.textContent="Opens Jan 3";navcta.href="#register";
+  document.getElementById("regsub").textContent="Registration opens "+TRIP.registerOpensLabel+" (Central). This page opens the form automatically, so come back right at 6.";
+  box.innerHTML=`<div class="regwait"><div class="eyebrow">Registration opens in</div><h3>${TRIP.registerOpensLabel}</h3><div class="countdown" id="regcd"></div><p>${TRIP.registerPrice} · Ages 22+ · Spots fill up fast</p><div class="tickets"><span>Male retreatant</span><span>Female retreatant</span><span>Waitlist if sold out</span></div></div>`;
+ }}
+function regTick(){const ms=OPENS-Date.now();const cd=document.getElementById("regcd");
+ if(ms<=0||/[?&]early\b/.test(location.search)){regRender();return}
+ if(cd){const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
+  cd.innerHTML=[[d,"days"],[h,"hours"],[m,"min"],[s,"sec"]].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")}}
+regRender();regTick();regTimer=setInterval(regTick,1000);
 let label=TRIP.datesLabel;
 if(TRIP.startDate){
   const s=new Date(TRIP.startDate+"T17:00:00"), e=new Date(s); e.setDate(s.getDate()+2);
