@@ -19,6 +19,8 @@ const TRIP = {
   datesLabel: "February 5–7, 2027",
   // Paste the registration form link here. Leave "" to show "Registration opens soon".
   registerUrl: "",
+  // Shown on the button until registerUrl is filled in
+  registerOpens: "Registration opens January 3 at 6 PM",
   // Google items shown inside the page (swap IDs each year)
   roomsSheet: "1U3mJ5qgQWiGWByCd0PgFQkZAVFENhy0oRWNS3u0ePKg",
   // Set to true when this year's room assignments / food list are ready to show
@@ -470,7 +472,7 @@ document.getElementById("yr").textContent=TRIP.year;
 document.getElementById("contact").innerHTML=`${TRIP.contactName} · ${TRIP.contactEmail}`;
 const reg=document.getElementById("regbtn"), navcta=document.getElementById("navcta");
 if(TRIP.registerUrl){reg.href=TRIP.registerUrl;navcta.href=TRIP.registerUrl;}
-else{reg.textContent="Registration opens soon";reg.className="btn disabled";reg.removeAttribute("href");navcta.textContent="Coming soon";navcta.href="#register";}
+else{reg.textContent=TRIP.registerOpens||"Registration opens soon";reg.className="btn disabled";reg.removeAttribute("href");navcta.textContent="Opens Jan 3";navcta.href="#register";}
 let label=TRIP.datesLabel;
 if(TRIP.startDate){
   const s=new Date(TRIP.startDate+"T17:00:00"), e=new Date(s); e.setDate(s.getDate()+2);
