@@ -389,8 +389,8 @@ footer .brand{justify-content:center;margin-bottom:10px}
 const reg=document.getElementById("regbtn"), navcta=document.getElementById("navcta");
 const OPENS=new Date(TRIP.registerOpensAt);let regShown=null,regTimer=null;
 function tixHTML(open){const cta=open?'':' disabled';const lbl=open?"Register":"Opens "+TRIP.registerOpensLabel;
- const card=(kind,title)=>`<div class="tk"><div class="kind">${kind} retreatant</div><h3>${title}</h3><div class="price">$50<small>per person</small></div><ul><li>Friday evening – Sunday afternoon</li><li>St. Mary &amp; St. Moses Abbey</li><li>Ages 22+</li></ul><button class="btn"${cta} data-ck="${kind}">${lbl}</button><div class="wl">${open?`Sold out? <button data-ck="${kind} waitlist">Join the waitlist</button>`:"Spots are limited"}</div></div>`;
- return `<div class="tix">${card("Male","Brothers")}${card("Female","Sisters")}</div>`;}
+ const card=(kind)=>`<div class="tk"><div class="kind">2027 Abbey Trip</div><h3>${kind} Retreatant</h3><div class="price">$50<small>per person</small></div><ul><li>Friday evening – Sunday afternoon</li><li>St. Mary &amp; St. Moses Abbey</li><li>Ages 22+</li></ul><button class="btn"${cta} data-ck="${kind}">${lbl}</button><div class="wl">${open?`Sold out? <button data-ck="${kind} waitlist">Join the waitlist</button>`:"Spots are limited"}</div></div>`;
+ return `<div class="tix">${card("Male")}${card("Female")}</div>`;}
 function regRender(){const early=/[?&]early\b/.test(location.search);const open=early||Date.now()>=OPENS;if(open===regShown)return;regShown=open;
  const box=document.getElementById("regbox");
  if(open){
