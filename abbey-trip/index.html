@@ -311,6 +311,33 @@ footer .brand{justify-content:center;margin-bottom:10px}
 .zeffy iframe{display:block;width:100%;height:1150px;border:0}
 .regnote{font-size:13px;color:var(--muted);margin-top:12px;max-width:760px}
 @media(max-width:520px){.zeffy iframe{height:1300px}.regwait{padding:28px 18px}}
+.tix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px}
+@media(max-width:620px){.tix{grid-template-columns:1fr}}
+.tk{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 24px 22px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.tk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--vine)}
+.tk .kind{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--gold)}
+.tk h3{font-size:30px;color:var(--vine);line-height:1.05}
+.tk .price{font-family:"Cormorant Garamond",serif;font-size:44px;font-weight:600;color:var(--ink);line-height:1;margin:6px 0 2px}
+.tk .price small{font:500 14px Inter,sans-serif;color:var(--muted);margin-left:4px}
+.tk ul{list-style:none;display:grid;gap:4px;margin:8px 0 14px;font-size:14px;color:var(--ink-2)}
+.tk li::before{content:"✦ ";color:var(--gold)}
+.tk .btn{align-self:stretch;justify-content:center;background:var(--vine);color:#fff;border:0}
+.tk .btn[disabled]{background:var(--cream);color:var(--muted);cursor:default;border:1px solid var(--line)}
+.tk .wl{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+.tk .wl button{background:none;border:0;padding:0;font:inherit;color:var(--vine);text-decoration:underline;cursor:pointer}
+.regbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;max-width:760px;margin-bottom:18px;background:var(--vine);color:#efe9da;border-radius:16px;padding:16px 22px}
+.regbar .countdown{margin:0;gap:12px}
+.regbar .countdown b{font-size:28px}
+.regbar span.t{font-size:14px}
+.ck{position:fixed;inset:0;z-index:60;background:rgba(20,30,20,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px}
+.ck.on{display:flex}
+.ck .panel{background:var(--paper);width:min(560px,100%);height:min(860px,100%);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.ck .top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ck .top b{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--vine)}
+.ck .top small{display:block;font-size:12px;color:var(--muted)}
+.ck .x{border:0;background:var(--cream);width:38px;height:38px;border-radius:50%;font-size:22px;cursor:pointer;color:var(--ink)}
+.ck iframe{flex:1;width:100%;border:0;background:#fff}
+@media(max-width:620px){.ck{padding:0}.ck .panel{width:100%;height:100%;border-radius:0}}
 </style>
 </head>
 <body>
@@ -496,23 +523,35 @@ document.getElementById("yr").textContent=TRIP.year;
 document.getElementById("contact").innerHTML=`${TRIP.contactName} · ${TRIP.contactEmail}`;
 const reg=document.getElementById("regbtn"), navcta=document.getElementById("navcta");
 const OPENS=new Date(TRIP.registerOpensAt);let regShown=null,regTimer=null;
+function tixHTML(open){const cta=open?'':' disabled';const lbl=open?"Register":"Opens "+TRIP.registerOpensLabel;
+ const card=(kind,title)=>`<div class="tk"><div class="kind">${kind} retreatant</div><h3>${title}</h3><div class="price">$50<small>per person</small></div><ul><li>Friday evening – Sunday afternoon</li><li>St. Mary &amp; St. Moses Abbey</li><li>Ages 22+</li></ul><button class="btn"${cta} data-ck="${kind}">${lbl}</button><div class="wl">${open?`Sold out? <button data-ck="${kind} waitlist">Join the waitlist</button>`:"Spots are limited"}</div></div>`;
+ return `<div class="tix">${card("Male","Brothers")}${card("Female","Sisters")}</div>`;}
 function regRender(){const early=/[?&]early\b/.test(location.search);const open=early||Date.now()>=OPENS;if(open===regShown)return;regShown=open;
  const box=document.getElementById("regbox");
- if(open){clearInterval(regTimer);
+ if(open){
   reg.textContent="Register now";reg.className="btn gold";reg.href="#register";navcta.textContent="Register";navcta.href="#register";
   document.getElementById("regtitle").textContent="Register for the 2027 Abbey Trip";
-  document.getElementById("regsub").textContent=TRIP.registerPrice+" · Ages 22+ · Spots are limited. If your ticket shows sold out, choose the waitlist option.";
-  box.innerHTML=`<div class="zeffy"><iframe title="Abbey Trip registration" src="${TRIP.zeffy}" allowpaymentrequest allowtransparency="true" loading="lazy"></iframe></div><p class="regnote">Registration and payment are handled securely by Zeffy, so 100% of your payment goes to The Vine.</p>`;
+  document.getElementById("regsub").textContent="Pick your ticket. You'll check out securely through Zeffy without leaving this page.";
+  box.innerHTML=tixHTML(true);
  }else{
   reg.textContent="Registration opens "+TRIP.registerOpensLabel;reg.className="btn gold";reg.href="#register";navcta.textContent="Opens Jan 3";navcta.href="#register";
-  document.getElementById("regsub").textContent="Registration opens "+TRIP.registerOpensLabel+" (Central). This page opens the form automatically, so come back right at 6.";
-  box.innerHTML=`<div class="regwait"><div class="eyebrow">Registration opens in</div><h3>${TRIP.registerOpensLabel}</h3><div class="countdown" id="regcd"></div><p>${TRIP.registerPrice} · Ages 22+ · Spots fill up fast</p><div class="tickets"><span>Male retreatant</span><span>Female retreatant</span><span>Waitlist if sold out</span></div></div>`;
+  document.getElementById("regsub").textContent="Registration opens "+TRIP.registerOpensLabel+" (Central). This page opens registration automatically, so come back right at 6.";
+  box.innerHTML=`<div class="regbar"><span class="t">Opens in</span><div class="countdown" id="regcd"></div></div>`+tixHTML(false);
  }}
 function regTick(){const ms=OPENS-Date.now();const cd=document.getElementById("regcd");
  if(ms<=0||/[?&]early\b/.test(location.search)){regRender();return}
  if(cd){const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
   cd.innerHTML=[[d,"days"],[h,"hours"],[m,"min"],[s,"sec"]].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")}}
 regRender();regTick();regTimer=setInterval(regTick,1000);
+// checkout panel
+document.body.insertAdjacentHTML("beforeend",'<div class="ck" id="ck" role="dialog" aria-modal="true" aria-label="Checkout"><div class="panel"><div class="top"><div><b id="cktitle">Register</b><small>Secure checkout by Zeffy · 100% goes to The Vine</small></div><button class="x" id="ckx" aria-label="Close">×</button></div><iframe id="ckf" title="Zeffy checkout" allowpaymentrequest allowtransparency="true"></iframe></div></div>');
+const ck=document.getElementById("ck"),ckf=document.getElementById("ckf");
+document.getElementById("regbox").addEventListener("click",e=>{const b=e.target.closest("[data-ck]");if(!b||b.disabled)return;
+ const k=b.dataset.ck;document.getElementById("cktitle").textContent=(k.includes("waitlist")?"Waitlist · ":"")+k.replace(" waitlist","")+" retreatant";
+ if(!ckf.src)ckf.src=TRIP.zeffy;ck.classList.add("on");document.body.style.overflow="hidden";});
+function ckClose(){ck.classList.remove("on");document.body.style.overflow=""}
+document.getElementById("ckx").onclick=ckClose;ck.addEventListener("click",e=>{if(e.target===ck)ckClose()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&ck.classList.contains("on"))ckClose()});
 let label=TRIP.datesLabel;
 if(TRIP.startDate){
   const s=new Date(TRIP.startDate+"T17:00:00"), e=new Date(s); e.setDate(s.getDate()+2);
