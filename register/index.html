@@ -329,6 +329,11 @@ footer .brand{justify-content:center;margin-bottom:10px}
 .regbar .countdown{margin:0;gap:12px}
 .regbar .countdown b{font-size:28px}
 .regbar span.t{font-size:14px}
+.remind{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.remind .t{font-size:13px;opacity:.8;margin-right:2px}
+.remind a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+.remind a:hover{background:rgba(255,255,255,.1)}
+@media(max-width:620px){.remind{margin-left:0;width:100%}}
 .ck{position:fixed;inset:0;z-index:60;background:rgba(20,30,20,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px}
 .ck.on{display:flex}
 .ck .panel{background:var(--paper);width:min(560px,100%);height:min(860px,100%);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.35)}
@@ -396,7 +401,7 @@ function regRender(){const early=/[?&]early\b/.test(location.search);const open=
  }else{
   reg.textContent="Registration opens "+TRIP.registerOpensLabel;reg.className="btn gold";reg.href="#register";
   document.getElementById("regsub").textContent="Registration opens "+TRIP.registerOpensLabel+" (Central). This page opens registration automatically, so come back right at 6.";
-  box.innerHTML=`<div class="regbar"><span class="t">Opens in</span><div class="countdown" id="regcd"></div></div>`+tixHTML(false);
+  box.innerHTML=`<div class="regbar"><span class="t">Opens in</span><div class="countdown" id="regcd"></div><div class="remind"><span class="t">Remind me:</span><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Vine+Abbey+Trip+registration+opens&dates=20270104T000000Z/20270104T003000Z&ctz=America/Chicago&details=Registration+for+the+Vine+Abbey+Trip+(Feb+5%E2%80%937,+2027+%C2%B7+ages+22%2B+%C2%B7+%2450)+opens+at+6+PM+Central.+Register:+https://thecopticvine.pages.dev/register/&location=https://thecopticvine.pages.dev/register/" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Google</a><a href="/register/vine-registration.ics"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Apple / Outlook</a></div></div>`+tixHTML(false);
  }}
 function regTick(){const ms=OPENS-Date.now();const cd=document.getElementById("regcd");
  if(ms<=0||/[?&]early\b/.test(location.search)){regRender();return}

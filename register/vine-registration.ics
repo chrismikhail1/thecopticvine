@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Vine//Abbey Trip//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vine-abbey-2027-registration@thecopticvine.pages.dev
+DTSTAMP:20261204T000000Z
+DTSTART:20270104T000000Z
+DTEND:20270104T003000Z
+SUMMARY:Vine Abbey Trip registration opens
+DESCRIPTION:Registration for the Vine Abbey Trip (Feb 5-7\, 2027 · ages 22+ · $50) opens at 6 PM Central. Spots go fast!\nRegister: https://thecopticvine.pages.dev/register/
+URL:https://thecopticvine.pages.dev/register/
+LOCATION:https://thecopticvine.pages.dev/register/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Vine Abbey Trip registration opens tomorrow at 6 PM
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Vine Abbey Trip registration opens in 15 minutes
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
